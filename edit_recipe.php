@@ -44,7 +44,6 @@ return true;
 return mysqli_stmt_get_result($statement);
 }
 }
-
 function e(string $value): string {
   return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
@@ -53,7 +52,7 @@ $id = (int) ($_GET['id'] ?? 0);
 
 $result = mysqli_execute_query(
   $conn,
-  'SELECT id, title, description, ingredients, steps, image
+  'SELECT id, title, subtitle, description, category, servings, ingredients, steps, image
    FROM recipes
    WHERE id = ?',
   [$id]
@@ -66,6 +65,23 @@ if (!$recipe) {
   exit('Recipe not found.');
 }
 
+// Get the available categories for the dropdown.
+
+$category_result = mysqli_query(
+  $conn,
+  "SELECT DISTINCT category
+   FROM recipes
+   WHERE category IS NOT NULL
+     AND category <> ''
+   ORDER BY category"
+);
+
+$categories = mysqli_fetch_all($category_result, MYSQLI_ASSOC);
+
+// Create a simple list for server-side validation.
+
+$allowed_categories = array_column($categories, 'category');
+
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $title = trim($_POST['title'] ?? '');
@@ -73,6 +89,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $ingredients = trim($_POST['ingredients'] ?? '');
   $steps = trim($_POST['steps'] ?? '');
   $image_path = $recipe['image'];
+  $subtitle = trim($_POST['subtitle'] ?? '');
+  $category = trim($_POST['category'] ?? '');
+  $servings = trim($_POST['servings'] ?? '');
 
   $new_image_uploaded =
   isset($_FILES['image']) &&
@@ -92,6 +111,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   if ($steps === '') {
     $errors[] = 'Steps are required.';
+  }
+
+  // Validate category, servings, and subtitle.
+
+  if (
+    $category === '' ||
+    !in_array($category, $allowed_categories, true)
+  ) {
+    $errors[] = 'Please select a valid category.';
+  }
+
+  if (
+    filter_var(
+      $servings,
+      FILTER_VALIDATE_INT,
+      ['options' => ['min_range' => 1]]
+    ) === false
+  ) {
+    $errors[] = 'Servings must be a positive whole number.';
+  }
+
+  if (mb_strlen($subtitle) > 255) {
+    $errors[] = 'Subtitle must be 255 characters or fewer.';
   }
 
   if ($new_image_uploaded) {
@@ -144,14 +186,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $conn,
       'UPDATE recipes
       SET title = ?,
+          subtitle = ?,
           description = ?,
+          category = ?,
+          servings = ?,
           ingredients = ?,
           steps = ?,
           image = ?
       WHERE id = ?',
       [
         $title,
+        $subtitle,
         $description,
+        $category,
+        (int) $servings,
         $ingredients,
         $steps,
         $image_path,
@@ -167,6 +215,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $recipe['description'] = $description;
   $recipe['ingredients'] = $ingredients;
   $recipe['steps'] = $steps;
+  $recipe['subtitle'] = $subtitle;
+  $recipe['category'] = $category;
+  $recipe['servings'] = $servings;
 }
 
 ?>
@@ -182,7 +233,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 
 <body>
-
   <header class="site_header">
     <div class="header_content">
 
@@ -211,60 +261,113 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endforeach; ?>
 
     <form
+      class="recipe_form"
       action="edit_recipe.php?id=<?= (int) $recipe['id']; ?>"
       method="POST"
       enctype="multipart/form-data"
-    >    
+    >
 
-      <label for="title">Title</label>
-      <input
-        type="text"
-        id="title"
-        name="title"
-        value="<?= e($recipe['title']); ?>"
-        required
-      >
+      <div class="form_field">
+        <label for="title">Title</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          required
+          value="<?= e($recipe['title']); ?>"
+        >
+      </div>
 
-      <label for="description">Description</label>
-      <textarea
-        id="description"
-        name="description"
-        required
-      ><?= e($recipe['description']); ?></textarea>
+      <div class="form_field">
+        <label for="subtitle">Subtitle (Optional)</label>
+        <input
+          type="text"
+          id="subtitle"
+          name="subtitle"
+          maxlength="255"
+          value="<?= e($recipe['subtitle'] ?? ''); ?>"
+        >
+      </div>
 
-      <label for="ingredients">Ingredients</label>
-      <textarea
-        id="ingredients"
-        name="ingredients"
-        required
-      ><?= e($recipe['ingredients']); ?></textarea>
+      <div class="form_field">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="">Select a category</option>
 
-      <label for="steps">Steps</label>
-      <p>Separate each step with an asterisk (*).</p>
-      <textarea
-        id="steps"
-        name="steps"
-        required
-      ><?= e($recipe['steps']); ?></textarea>
+          <?php foreach ($categories as $category_option): ?>
+            <option
+              value="<?= e($category_option['category']); ?>"
+              <?= ($recipe['category'] ?? '') === $category_option['category'] ? 'selected' : ''; ?>
+            >
+              <?= e($category_option['category']); ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
 
-      <label>Current Image</label>
+      <div class="form_field">
+        <label for="servings">Servings</label>
+        <input
+          type="number"
+          id="servings"
+          name="servings"
+          min="1"
+          step="1"
+          required
+          value="<?= e((string) ($recipe['servings'] ?? '')); ?>"
+        >
+      </div>
 
-      <img
-        class="edit_recipe_image"
-        src="<?= e($recipe['image']); ?>"
-        alt="<?= e($recipe['title']); ?>"
-      >
+      <div class="form_field form_field_full">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          required
+        ><?= e($recipe['description']); ?></textarea>
+      </div>
 
-      <label for="image">Replace Image</label>
+      <div class="form_field form_field_full">
+        <label for="ingredients">Ingredients</label>
+        <textarea
+          id="ingredients"
+          name="ingredients"
+          required
+        ><?= e($recipe['ingredients']); ?></textarea>
+      </div>
 
-      <input
-        type="file"
-        id="image"
-        name="image"
-        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-      >      
+      <div class="form_field form_field_full">
+        <label for="steps">Steps</label>
+        <p class="form_hint">Separate each step with an asterisk (*).</p>
+        <textarea
+          id="steps"
+          name="steps"
+          required
+        ><?= e($recipe['steps']); ?></textarea>
+      </div>
 
-      <button type="submit">Save Changes</button>
+      <div class="form_field form_field_full">
+        <label>Current Image</label>
+        <img
+          class="edit_recipe_image"
+          src="<?= e($recipe['image']); ?>"
+          alt="<?= e($recipe['title']); ?>"
+        >
+      </div>
+
+      <div class="form_field form_field_full">
+        <label for="image">Replace Image</label>
+        <input
+          type="file"
+          id="image"
+          name="image"
+          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+        >
+      </div>
+
+      <div class="form_actions">
+        <button type="submit">Save Changes</button>
+      </div>
 
     </form>
 

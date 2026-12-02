@@ -46,7 +46,6 @@ return true;
 return mysqli_stmt_get_result($statement);
 }
 }
-
 function e(string $value): string {
   return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
@@ -107,7 +106,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 
 <body>
-
   <header class="site_header">
     <div class="header_content">
 
@@ -118,7 +116,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       <nav class="site_nav">
         <a href="index.php">Home</a>
-
         <?php if (isset($_SESSION['user_id'])): ?>
           <a href="logout.php">Logout</a>
         <?php else: ?>
@@ -137,32 +134,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <p><?= e($error); ?></p>
     <?php endif; ?>
 
-    <form action="register.php" method="POST">
+    <form class="auth_form" action="register.php" method="POST">
 
-      <label for="email">Email</label>
-      <input
-        type="text"
-        id="email"
-        name="email"
-        value="<?= e($email); ?>"
-        required
-      >
+      <div class="form_field">
+        <label for="email">Email</label>
+        <input
+          type="text"
+          id="email"
+          name="email"
+          value="<?= e($email); ?>"
+          required
+        >
+      </div>
 
-      <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        required
-      >
+      <div class="form_field">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+        >
+      </div>
 
-      <label for="confirm_password">Confirm Password</label>
-      <input
-        type="password"
-        id="confirm_password"
-        name="confirm_password"
-        required
-      >
+      <div class="form_field">
+        <label for="confirm_password">Confirm Password</label>
+        <input
+          type="password"
+          id="confirm_password"
+          name="confirm_password"
+          required
+        >
+      </div>
 
       <button type="submit">Create Account</button>
 
@@ -170,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <p>
       Already have an account?
-      <a href="login.php">Log in</a>
+      <a class="auth_link" href="login.php">Log in</a>
     </p>
   </main>
 

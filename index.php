@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
+
 session_start();
 
 require 'database.php';
@@ -47,7 +51,6 @@ return mysqli_stmt_get_result($statement);
 }
 }
 
-
 function e(string $value): string {
   return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
@@ -72,43 +75,142 @@ if (isset($_SESSION['user_id'])) {
 
 $search = trim($_GET['q'] ?? '');
 
-if ($search === '') {
-  $result = mysqli_query(
-    $conn,
-    'SELECT id, title, description, ingredients, steps, image FROM recipes'
-  );
-} else {
-  $search_term = '%' . $search . '%';
+// Get the selected category from the URL.
+$category = trim($_GET['category'] ?? '');
 
-  $result = mysqli_execute_query(
-    $conn,
-    'SELECT id, title, description, ingredients, steps, image
-     FROM recipes
-     WHERE title LIKE ?
-        OR description LIKE ?
-        OR ingredients LIKE ?
-        OR steps LIKE ?',
-    [$search_term, $search_term, $search_term, $search_term]
-  );
+// Pagination settings.
 
+$recipes_per_page = 9;
+
+$page = filter_var(
+  $_GET['page'] ?? 1,
+  FILTER_VALIDATE_INT,
+  ['options' => ['min_range' => 1]]
+);
+
+if ($page === false) {
+  $page = 1;
 }
 
+// Get all available categories from the database.
+$category_result = mysqli_query(
+  $conn,
+  "SELECT DISTINCT category
+   FROM recipes
+   WHERE category IS NOT NULL
+     AND category <> ''
+   ORDER BY category"
+);
+
+$categories = mysqli_fetch_all($category_result, MYSQLI_ASSOC);
+
+// Determine which recipes to display.
+
+// Build the search and category conditions.
+
+$where_conditions = [];
+$params = [];
+
+if ($search !== '') {
+  $search_term = '%' . $search . '%';
+
+  $where_conditions[] = '(
+    title LIKE ?
+    OR description LIKE ?
+    OR ingredients LIKE ?
+    OR steps LIKE ?
+  )';
+
+  $params[] = $search_term;
+  $params[] = $search_term;
+  $params[] = $search_term;
+  $params[] = $search_term;
+}
+
+if ($category !== '') {
+  $where_conditions[] = 'category = ?';
+  $params[] = $category;
+}
+
+// Combine the conditions into one WHERE clause.
+
+$where_sql = '';
+
+if (!empty($where_conditions)) {
+  $where_sql = ' WHERE ' . implode(' AND ', $where_conditions);
+}
+
+// Count the total number of matching recipes.
+
+$count_result = mysqli_execute_query(
+  $conn,
+  'SELECT COUNT(*) AS total FROM recipes' . $where_sql,
+  $params
+);
+
+$count_row = mysqli_fetch_assoc($count_result);
+$total_recipes = (int) $count_row['total'];
+
+// Calculate the total number of pages.
+
+$total_pages = max(
+  1,
+  (int) ceil($total_recipes / $recipes_per_page)
+);
+
+// Prevent page numbers beyond the available pages.
+
+$page = min($page, $total_pages);
+
+// Calculate how many recipes to skip.
+
+$offset = ($page - 1) * $recipes_per_page;
+
+// Retrieve only the recipes for the current page.
+
+$result = mysqli_execute_query(
+  $conn,
+  'SELECT id, title, description, ingredients, steps, image
+   FROM recipes'
+   . $where_sql .
+   ' ORDER BY id ASC
+     LIMIT ? OFFSET ?',
+  [
+    ...$params,
+    $recipes_per_page,
+    $offset
+  ]
+);
+
 $recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
+// Build page URLs while preserving search and category.
+
+function page_url(
+  int $page_number,
+  string $search,
+  string $category
+): string {
+  return 'index.php?' . http_build_query([
+    'q' => $search,
+    'category' => $category,
+    'page' => $page_number
+  ]);
+}
 
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 
-<head> 
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UXID 241 Cookbook</title>
-  <link rel="stylesheet" href="assets/styles/style.css">
+  <link rel="stylesheet" href="assets/styles/style.css?v=10">
 </head>
 
 <body>
-
   <header class="site_header">
     <div class="header_content">
 
@@ -119,7 +221,6 @@ $recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
       <nav class="site_nav">
         <a href="index.php">Home</a>
-
         <?php if (isset($_SESSION['user_id'])): ?>
           <a href="manage_recipes.php">Manage Recipes</a>
           <a href="logout.php">Logout</a>
@@ -140,20 +241,56 @@ $recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
   <main>
 
     <form class="search_form" action="index.php" method="GET">
-      <label for="q">Search:</label>
 
-      <input
-        type="search"
-        id="q"
-        name="q"
-        value="<?= e($search); ?>"
-        required
-      >
+      <div class="form_field">
+        <label for="q">Search:</label>
+        <input
+          type="search"
+          id="q"
+          name="q"
+          value="<?= e($search); ?>"
+          placeholder="Search recipes..."
+        >
+      </div>
+
+      <div class="form_field">
+        <label for="category">Category:</label>
+        <select id="category" name="category">
+          <option value="">All Categories</option>
+          <?php foreach ($categories as $category_option): ?>
+            <option
+              value="<?= e($category_option['category']); ?>"
+              <?= $category === $category_option['category'] ? 'selected' : ''; ?>
+            >
+              <?= e($category_option['category']); ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
 
       <button type="submit">Search</button>
+
     </form>
 
     <h2 class="recipes_heading">Available Recipes:</h2>
+
+    <nav class="pagination" aria-label="Recipe pages">
+
+      <?php if ($page > 1): ?>
+        <a href="<?= e(page_url($page - 1, $search, $category)); ?>" aria-label="Previous page">&larr;</a>
+      <?php else: ?>
+        <span class="pagination_disabled" aria-hidden="true">&larr;</span>
+      <?php endif; ?>
+
+      <span class="pagination_status">Page <?= $page; ?> of <?= $total_pages; ?></span>
+
+      <?php if ($page < $total_pages): ?>
+        <a href="<?= e(page_url($page + 1, $search, $category)); ?>" aria-label="Next page">&rarr;</a>
+      <?php else: ?>
+        <span class="pagination_disabled" aria-hidden="true">&rarr;</span>
+      <?php endif; ?>
+
+    </nav>
 
     <?php if (empty($recipes)): ?>
 
@@ -192,6 +329,24 @@ $recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
       </div>
 
     <?php endif; ?>
+
+    <nav class="pagination" aria-label="Recipe pages">
+
+      <?php if ($page > 1): ?>
+        <a href="<?= e(page_url($page - 1, $search, $category)); ?>" aria-label="Previous page">&larr;</a>
+      <?php else: ?>
+        <span class="pagination_disabled" aria-hidden="true">&larr;</span>
+      <?php endif; ?>
+
+      <span class="pagination_status">Page <?= $page; ?> of <?= $total_pages; ?></span>
+
+      <?php if ($page < $total_pages): ?>
+        <a href="<?= e(page_url($page + 1, $search, $category)); ?>" aria-label="Next page">&rarr;</a>
+      <?php else: ?>
+        <span class="pagination_disabled" aria-hidden="true">&rarr;</span>
+      <?php endif; ?>
+
+    </nav>
 
   </main>
 

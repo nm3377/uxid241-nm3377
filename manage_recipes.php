@@ -44,15 +44,25 @@ return true;
 return mysqli_stmt_get_result($statement);
 }
 }
-
 function e(string $value): string {
   return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
 $result = mysqli_query(
   $conn,
-  'SELECT id, title, description, ingredients, steps, image FROM recipes'
+  'SELECT id, title, subtitle, description, category, servings, ingredients, steps, image FROM recipes'
 );
+
+$category_result = mysqli_query(
+  $conn,
+  "SELECT DISTINCT category
+   FROM recipes
+   WHERE category IS NOT NULL
+     AND category <> ''
+   ORDER BY category"
+);
+
+$categories = mysqli_fetch_all($category_result, MYSQLI_ASSOC);
 
 $recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
@@ -61,6 +71,9 @@ $description = '';
 $ingredients = '';
 $steps = '';
 $errors = [];
+$subtitle = '';
+$category = '';
+$servings = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -77,7 +90,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($_POST['description'] ?? '');
     $ingredients = trim($_POST['ingredients'] ?? '');
     $steps = trim($_POST['steps'] ?? '');
-  } 
+    $subtitle = trim($_POST['subtitle'] ?? '');
+    $category = trim($_POST['category'] ?? '');
+    $servings = trim($_POST['servings'] ?? '');
+  }
 
   if ($title === '') {
     $errors[] = 'Title is required.';
@@ -110,6 +126,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     'image/png' => 'png',
   ];
 
+  if ($category === '') {
+    $errors[] = 'Category is required.';
+  }
+
+  if (
+    filter_var(
+      $servings,
+      FILTER_VALIDATE_INT,
+      ['options' => ['min_range' => 1]]
+    ) === false
+  ) {
+    $errors[] = 'Servings must be a positive whole number.';
+  }
+
+  if (mb_strlen($subtitle) > 255) {
+    $errors[] = 'Subtitle must be 255 characters or fewer.';
+  }
+
   if (
     isset($_FILES['image']) &&
     $_FILES['image']['error'] === UPLOAD_ERR_OK
@@ -122,18 +156,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $errors[] = 'Image must be 5 MB or smaller.';
     }
 
-    $finfo = new finfo(FILEINFO_MIME_TYPE); // this is the part that actually checks if it's the right file type! 
+    $finfo = new finfo(FILEINFO_MIME_TYPE); // this is the part that actually checks if it's the right file type!
     $mime_type = $finfo->file($tmp_name);
 
     if (!isset($allowed_types[$mime_type])) { // using the last thing, if this is false, this is where the image gets rejected.
       $errors[] = 'Image must be a JPEG or PNG file.';
     }
 
-    if (getimagesize($tmp_name) === false) { // this is just a more general check less related to sanitizing malicious stuff and more to make sure the code can actually interpret it as an image. 
+    if (getimagesize($tmp_name) === false) { // this is just a more general check less related to sanitizing malicious stuff and more to make sure the code can actually interpret it as an image.
       $errors[] = 'Uploaded file is not a valid image.';
     }
   }
-  
 
   if (empty($errors)) {
     $extension = $allowed_types[$mime_type];
@@ -148,9 +181,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       mysqli_execute_query(
         $conn,
         'INSERT INTO recipes
-         (title, description, ingredients, steps, image)
-         VALUES (?, ?, ?, ?, ?)',
-        [$title, $description, $ingredients, $steps, $image_path]
+         (title, subtitle, description, category, servings, ingredients, steps, image)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [$title,
+        $subtitle,
+        $description,
+        $category,
+        (int) $servings,
+        $ingredients,
+        $steps,
+        $image_path
+        ]
       );
 
       header('Location: manage_recipes.php');
@@ -175,132 +216,179 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <body>
   <header class="site_header">
-  <div class="header_content">
+    <div class="header_content">
 
-    <div>
-      <h1 class="site_title">UXID 241 COOKBOOK</h1>
-      <p class="project_by">Project by: Nick Murray</p>
-    </div>
-
-    <nav class="site_nav">
-      <a href="index.php">Home</a>
-      <a href="manage_recipes.php">Manage Recipes</a>
-      <a href="logout.php">Logout</a>
-    </nav>
-
-  </div>
-</header>
-
-<p class="admin_label">ADMIN</p>
-<main>
-
-  <h2>Create Recipe</h2>
-
-  <?php foreach ($errors as $error): ?>
-    <p><?= e($error); ?></p>
-  <?php endforeach; ?>
-
-  <form
-    action="manage_recipes.php"
-    method="POST"
-    enctype="multipart/form-data" <?php //Without this line, the file won't successfully arrive in $_Files ?>
-  >
-    
-
-    <label for="title">Title</label>
-    <input
-      type="text"
-      id="title"
-      name="title"
-      value="<?= e($title); ?>"
-      required
-    >
-
-    <label for="description">Description</label>
-    <textarea
-      id="description"
-      name="description"
-      required
-    ><?= e($description); ?></textarea>
-
-    <label for="ingredients">Ingredients</label>
-    <textarea
-      id="ingredients"
-      name="ingredients"
-      required
-    ><?= e($ingredients); ?></textarea>
-
-    <label for="steps">Steps</label>
-    <textarea
-      id="steps"
-      name="steps"
-      required
-    ><?= e($steps); ?></textarea>
-
-    <label for="image">Recipe Image</label>
-    <input
-      type="file"
-      id="image"
-      name="image"
-      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-      required
-    >    
-
-    <button type="submit">Create Recipe</button>
-
-  </form>
-<p>FORMATTING NOTE: Separate each step with an asterisk (*).</p>
-
-<h2>Manage Existing Recipes</h2>
-
-<div class="recipe_grid">
-
-  <?php foreach ($recipes as $recipe): ?>
-
-    <article class="recipe_card">
-
-      <img
-        class="recipe_image"
-        src="<?= e($recipe['image']); ?>"
-        alt="<?= e($recipe['title']); ?>"
-      >      
-
-      <div class="recipe_content">
-
-        <h3><?= e($recipe['title']); ?></h3>
-        <p><?= e($recipe['description']); ?></p>
-
-        <div class="recipe_actions">
-
-          <a href="edit_recipe.php?id=<?= (int) $recipe['id']; ?>">
-            Edit
-          </a>
-
-          <form
-            action="delete_recipe.php"
-            method="POST"
-            onsubmit="return confirm('Are you sure you want to delete this recipe?');"
-          >
-            <input
-              type="hidden"
-              name="id"
-              value="<?= (int) $recipe['id']; ?>"
-            >
-
-            <button type="submit">Delete</button>
-          </form>
-
-        </div>
-
+      <div>
+        <h1 class="site_title">UXID 241 COOKBOOK</h1>
+        <p class="project_by">Project by: Nick Murray</p>
       </div>
 
-    </article>
+      <nav class="site_nav">
+        <a href="index.php">Home</a>
+        <a href="manage_recipes.php">Manage Recipes</a>
+        <a href="logout.php">Logout</a>
+      </nav>
 
-  <?php endforeach; ?>
+    </div>
+  </header>
 
-</div>
+  <p class="admin_label">ADMIN</p>
+  <main>
 
-</main>
+    <h2>Create Recipe</h2>
+
+    <?php foreach ($errors as $error): ?>
+      <p><?= e($error); ?></p>
+    <?php endforeach; ?>
+
+  <form class="recipe_form" action="manage_recipes.php" method="POST" enctype="multipart/form-data">
+
+      <div class="form_field">
+        <label for="title">Title</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          required
+          value="<?= e($title); ?>"
+        >
+      </div>
+
+      <div class="form_field">
+        <label for="subtitle">Subtitle (Optional)</label>
+        <input
+          type="text"
+          id="subtitle"
+          name="subtitle"
+          maxlength="255"
+          value="<?= e($subtitle); ?>"
+        >
+      </div>
+
+      <div class="form_field">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="">Select a category</option>
+
+          <?php foreach ($categories as $category_option): ?>
+            <option
+              value="<?= e($category_option['category']); ?>"
+              <?= $category === $category_option['category'] ? 'selected' : ''; ?>
+            >
+              <?= e($category_option['category']); ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
+      <div class="form_field">
+        <label for="servings">Servings</label>
+        <input
+          type="number"
+          id="servings"
+          name="servings"
+          min="1"
+          step="1"
+          required
+          value="<?= e($servings); ?>"
+        >
+      </div>
+
+      <div class="form_field form_field_full">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          required
+        ><?= e($description); ?></textarea>
+      </div>
+
+      <div class="form_field form_field_full">
+        <label for="ingredients">Ingredients</label>
+        <textarea
+          id="ingredients"
+          name="ingredients"
+          required
+        ><?= e($ingredients); ?></textarea>
+      </div>
+
+      <div class="form_field form_field_full">
+        <label for="steps">Steps</label>
+        <p class="form_hint">Separate each step with an asterisk (*).</p>
+        <textarea
+          id="steps"
+          name="steps"
+          required
+        ><?= e($steps); ?></textarea>
+      </div>
+
+      <div class="form_field form_field_full">
+        <label for="image">Recipe Image</label>
+        <input
+          type="file"
+          id="image"
+          name="image"
+          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+          required
+        >
+      </div>
+
+      <div class="form_actions">
+        <button type="submit">Create Recipe</button>
+      </div>
+
+  </form>
+
+    <h2>Manage Existing Recipes</h2>
+
+    <div class="recipe_grid">
+
+      <?php foreach ($recipes as $recipe): ?>
+
+        <article class="recipe_card">
+
+          <img
+            class="recipe_image"
+            src="<?= e($recipe['image']); ?>"
+            alt="<?= e($recipe['title']); ?>"
+          >
+
+          <div class="recipe_content">
+
+            <h3><?= e($recipe['title']); ?></h3>
+            <p><?= e($recipe['description']); ?></p>
+
+            <div class="recipe_actions">
+
+              <a class="button" href="edit_recipe.php?id=<?= (int) $recipe['id']; ?>">
+                Edit
+              </a>
+
+              <form
+                action="delete_recipe.php"
+                method="POST"
+                onsubmit="return confirm('Are you sure you want to delete this recipe?');"
+              >
+                <input
+                  type="hidden"
+                  name="id"
+                  value="<?= (int) $recipe['id']; ?>"
+                >
+
+                <button type="submit">Delete</button>
+              </form>
+
+            </div>
+
+          </div>
+
+        </article>
+
+      <?php endforeach; ?>
+
+    </div>
+
+  </main>
 
 </body>
 </html>

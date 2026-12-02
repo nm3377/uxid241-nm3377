@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -51,7 +50,6 @@ return true;
 return mysqli_stmt_get_result($statement);
 }
 }
-
 function e(string $value): string {
   return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
@@ -95,46 +93,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | UXID 241 Cookbook</title>
-    <link rel="stylesheet" href="assets/styles/style.css">
-  </head>
 
-  <body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | UXID 241 Cookbook</title>
+  <link rel="stylesheet" href="assets/styles/style.css">
+</head>
 
-    <header class="site_header">
-      <div class="header_content">
+<body>
+  <header class="site_header">
+    <div class="header_content">
 
-        <div>
-          <h1 class="site_title">UXID 241 COOKBOOK</h1>
-          <p class="project_by">Project by: Nick Murray</p>
-        </div>
-
-        <nav class="site_nav">
-          <a href="index.php">Home</a>
-
-          <?php if (isset($_SESSION['user_id'])): ?>
-            <a href="logout.php">Logout</a>
-          <?php else: ?>
-            <a href="login.php">Login</a>
-            <a href="register.php">Register</a>
-          <?php endif; ?>
-        </nav>
-
+      <div>
+        <h1 class="site_title">UXID 241 COOKBOOK</h1>
+        <p class="project_by">Project by: Nick Murray</p>
       </div>
-    </header>
 
-    <main>
-      <h1>Login</h1>
+      <nav class="site_nav">
+        <a href="index.php">Home</a>
+        <?php if (isset($_SESSION['user_id'])): ?>
+          <a href="logout.php">Logout</a>
+        <?php else: ?>
+          <a href="login.php">Login</a>
+          <a href="register.php">Register</a>
+        <?php endif; ?>
+      </nav>
 
-      <?php if ($error !== ''): ?>
-        <p><?= e($error); ?></p>
-      <?php endif; ?>
+    </div>
+  </header>
 
-      <form action="login.php" method="POST">
+  <main>
+    <h1>Login</h1>
 
+    <?php if ($error !== ''): ?>
+      <p><?= e($error); ?></p>
+    <?php endif; ?>
+
+    <form class="auth_form" action="login.php" method="POST">
+
+      <div class="form_field">
         <label for="email">Email</label>
         <input
           type="text"
@@ -143,7 +141,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           value="<?= e($email); ?>"
           required
         >
+      </div>
 
+      <div class="form_field">
         <label for="password">Password</label>
         <input
           type="password"
@@ -151,11 +151,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           name="password"
           required
         >
+      </div>
 
-        <button type="submit">Log In</button>
+      <button type="submit">Log In</button>
 
-      </form>
-    </main>
+    </form>
+  </main>
 
-  </body>
+</body>
 </html>

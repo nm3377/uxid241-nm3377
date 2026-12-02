@@ -37,8 +37,8 @@ The project must be served through XAMPP or MAMP rather than opening the PHP fil
 
 The cookbook includes a session-protected admin area for managing recipes. The seeded administrator account can log in using:
 
-Email: [ENTER SEEDED ADMIN EMAIL HERE]
-Password: [ENTER SEEDED ADMIN PASSWORD HERE]
+Email: nickmurray51806@gmail.com
+Password: 123
 
 After logging in as an administrator, use Manage Recipes in the navigation to access the protected admin area. From there, an administrator can create, edit, and delete recipes.
 
@@ -95,3 +95,15 @@ DrexelEDU ChatGPT was used for all AI assistance unless otherwise stated.
 11/18
 
 - Aid in development of code for image upload and validation for creating new recipes in Manage Recipes and changing images in Edit Recipe. 
+
+11/30 
+
+- Create a new SQL file to import the remaining recipes and information not yet added from the spreadsheet provided into the database. 
+
+12/1 
+
+- Assist in building category filtering to search functionality 
+
+12/2 
+
+- Port over Figma mockups into fully fledged CSS
