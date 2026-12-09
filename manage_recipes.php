@@ -118,6 +118,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors[] = 'A valid recipe image is required.';
   }
 
+  // AI: ChatGPT - assisted with image upload validation,
+  // MIME type checking, and randomized filenames.
+
   $tmp_name = '';
   $mime_type = '';
 

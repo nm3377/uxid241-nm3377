@@ -2,8 +2,7 @@
 
 declare(strict_types=1);
 
-session_start();
-
+require_once 'session.php';
 require 'database.php';
 
 // Fallback for servers running PHP older than 8.2 (such as the school's digm

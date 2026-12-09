@@ -2,12 +2,7 @@
 
 declare(strict_types=1);
 
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
-error_reporting(E_ALL);
-
-session_start();
-
+require_once 'session.php';
 require 'database.php';
 
 // Fallback for servers running PHP older than 8.2 (such as the school's digm
@@ -80,20 +75,6 @@ $step_titles = explode('*', $recipe['step_titles'] ?? '');
 $step_images = explode('*', $recipe['step_images'] ?? '');
 $step_images_retina = explode('*', $recipe['step_images_retina'] ?? '');
 
-// Match cooking tool names to their image filename prefixes.
-
-$tool_image_names = [
-  '11" PFOA-Free CTX Nonstick Pan' => '11-pfoa-free-ctx-nonstick-pan',
-  '12.5" PFOA-Free CTX Nonstick Pan' => '12-5-pfoa-free-ctx-nonstick-pan',
-  'Box Grater' => 'box-grater',
-  'Garlic Press' => 'garlic-press',
-  'Large Maple Cutting Board' => 'large-maple-cutting-board',
-  'Olive Wood Spoon' => 'olive-wood-spoon',
-  'Quarter Sheet Pan' => 'quarter-sheet-pan',
-  'Salad Spinner Family Plan' => 'salad-spinner-family-plan',
-  'Slotted Spatula' => 'slotted-spatula',
-  'Stainless Steel Strainer' => 'stainless-steel-strainer',
-];
 
 // Check whether an optional image exists
 

@@ -2,12 +2,7 @@
 
 declare(strict_types=1);
 
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
-error_reporting(E_ALL);
-
-session_start();
-
+require_once 'session.php';
 require 'database.php';
 
 // Fallback for servers running PHP older than 8.2 (such as the school's digm

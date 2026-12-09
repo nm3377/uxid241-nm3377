@@ -2,12 +2,7 @@
 
 declare(strict_types=1);
 
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
-error_reporting(E_ALL);
-
-session_start();
-
+require_once 'session.php';
 require 'database.php';
 
 // Fallback for servers running PHP older than 8.2 (such as the school's digm
@@ -78,6 +73,9 @@ $search = trim($_GET['q'] ?? '');
 // Get the selected category from the URL.
 $category = trim($_GET['category'] ?? '');
 
+
+// AI: ChatGPT - assisted with prepared search queries,
+// category filtering, and pagination.
 // Pagination settings.
 
 $recipes_per_page = 9;
@@ -173,7 +171,7 @@ $result = mysqli_execute_query(
   'SELECT id, title, description, ingredients, steps, image
    FROM recipes'
    . $where_sql .
-   ' ORDER BY id ASC
+   ' ORDER BY title ASC
      LIMIT ? OFFSET ?',
   [
     ...$params,

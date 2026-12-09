@@ -2,6 +2,10 @@
 
 This project is a searchable online cookbook built with PHP, MySQL, HTML, and CSS. Recipes are stored in a MySQL database and displayed as cards on the homepage, where users can search the cookbook and open individual recipes to view their full information. The project also includes an authentication system with hashed passwords and session handling. Administrators can access a protected Manage Recipes area where they can create, edit, and delete recipes.
 
+## Link to the Hosted Site
+
+https://digmstudents.westphal.drexel.edu/~nm3377/uxid241/index.php 
+
 ## How to Run Locally 
 
 This project requires XAMPP or MAMP with Apache and MySQL running.
@@ -44,13 +48,13 @@ After logging in as an administrator, use Manage Recipes in the navigation to ac
 
 Passwords are not stored in plaintext in the database. The database stores password hashes generated with password_hash(), and login attempts are verified with password_verify().
 
-## Beta feature: Search
+## Search, Filtering, and Pagination
 
-The beta feature implemented for this project is Search.
+Visitors can use the search field on the homepage to find recipes by title, description, ingredients, or cooking instructions. The category dropdown allows visitors to filter recipes by their selected category. Search and category filtering can be used independently or together.
 
-Use the search field on the homepage to search the cookbook. Search terms are compared against recipe content in the database, and matching recipes are displayed as recipe cards. Clicking a recipe card opens that recipe's individual page.
+Recipes are displayed in groups of nine, with pagination controls above and below the recipe library. Pagination preserves the current search term and category selection.
 
-The search query uses a prepared SQL statement with LIKE parameters so user-supplied search values are not directly interpolated into SQL.
+Search and filtering use prepared SQL statements with bound parameters to prevent user-supplied values from being interpreted as SQL syntax.
 
 ## AI Use 
 
@@ -107,3 +111,7 @@ DrexelEDU ChatGPT was used for all AI assistance unless otherwise stated.
 12/2 
 
 - Port over Figma mockups into fully fledged CSS
+
+12/8 
+
+- Discover and patch missing session cookie security requirement. 
