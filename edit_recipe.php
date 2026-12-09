@@ -48,6 +48,9 @@ function e(string $value): string {
   return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
+// AI: ChatGPT, 2026-11-11. Assisted with retrieving an existing recipe
+// by its ID using a prepared SELECT statement and handling missing recipes.
+
 $id = (int) ($_GET['id'] ?? 0);
 
 $result = mysqli_execute_query(
@@ -65,6 +68,8 @@ if (!$recipe) {
   exit('Recipe not found.');
 }
 
+// AI: ChatGPT, 2026-12-02. Assisted with retrieving available categories
+// and constructing an allowlist for server-side category validation.
 // Get the available categories for the dropdown.
 
 $category_result = mysqli_query(
@@ -81,6 +86,10 @@ $categories = mysqli_fetch_all($category_result, MYSQLI_ASSOC);
 // Create a simple list for server-side validation.
 
 $allowed_categories = array_column($categories, 'category');
+
+// AI: ChatGPT, 2026-11-11 and 2026-12-02. Assisted with processing
+// edited recipe information, validating submitted fields, and preserving
+// form values when validation fails.
 
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -136,6 +145,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors[] = 'Subtitle must be 255 characters or fewer.';
   }
 
+// AI: ChatGPT, 2026-11-18. Assisted with implementing optional image
+// replacement, validating file content and size, allowlisting image types,
+// and generating randomized filenames for safe storage.
+
   if ($new_image_uploaded) {
 
     if ($_FILES['image']['error'] !== UPLOAD_ERR_OK) {
@@ -180,6 +193,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $errors[] = 'Image could not be saved.';
     }
   }
+
+// AI: ChatGPT, 2026-11-11 and 2026-12-02. Assisted with updating recipes
+// through a prepared UPDATE statement, preserving existing images when
+// no replacement is uploaded, and redirecting after a successful edit.
 
   if (empty($errors)) {
     mysqli_execute_query(

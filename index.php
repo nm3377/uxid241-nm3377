@@ -74,9 +74,9 @@ $search = trim($_GET['q'] ?? '');
 $category = trim($_GET['category'] ?? '');
 
 
-// AI: ChatGPT - assisted with prepared search queries,
-// category filtering, and pagination.
-// Pagination settings.
+// AI: ChatGPT, 2026-12-01 and 2026-12-02. Assisted with category
+// filtering, combining prepared search conditions, counting matching
+// recipes, and implementing nine-recipe pagination using LIMIT and OFFSET.
 
 $recipes_per_page = 9;
 
@@ -183,6 +183,8 @@ $result = mysqli_execute_query(
 $recipes = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
 // Build page URLs while preserving search and category.
+// AI: ChatGPT, 2026-12-02. Assisted with constructing pagination URLs
+// using http_build_query() to preserve search and category selections.
 
 function page_url(
   int $page_number,
@@ -235,6 +237,10 @@ function page_url(
   <?php if ($is_admin): ?>
     <p class="admin_label">ADMIN</p>
   <?php endif; ?>
+
+  <!-- AI: ChatGPT, 2026-12-01 and 2026-12-02. Assisted with category
+     dropdown generation, pagination controls, and adapting the search
+     form markup to my existing visual design. -->
 
   <main>
 

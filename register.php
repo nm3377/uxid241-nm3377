@@ -52,6 +52,10 @@ function e(string $value): string {
 $email = '';
 $error = '';
 
+// AI: ChatGPT, 2026-11-04 and 2026-11-11. Assisted with developing
+// account registration, email validation, duplicate account checks,
+// password hashing, and inserting new users through prepared statements.
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $email = trim($_POST['email'] ?? '');
   $password = $_POST['password'] ?? '';

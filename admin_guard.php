@@ -46,6 +46,10 @@ return mysqli_stmt_get_result($statement);
 }
 }
 
+// AI: ChatGPT, 2026-11-11. Assisted with implementing the admin guard,
+// checking the session user ID and retrieving admin privileges through
+// a prepared statement before allowing access to protected pages.
+
 if (!isset($_SESSION['user_id'])) {
   header('Location: login.php');
   exit;

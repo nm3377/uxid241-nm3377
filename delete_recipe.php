@@ -45,6 +45,10 @@ return mysqli_stmt_get_result($statement);
 }
 }
 
+// AI: ChatGPT, 2026-11-11. Assisted with implementing recipe deletion
+// using POST request validation, recipe ID validation, a prepared
+// DELETE statement, and redirection to the recipe management page.
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   header('Location: manage_recipes.php');
   exit;

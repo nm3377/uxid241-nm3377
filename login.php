@@ -52,6 +52,10 @@ function e(string $value): string {
 $email = '';
 $error = '';
 
+// AI: ChatGPT, 2026-11-04 and 2026-11-11. Assisted with developing
+// email-based authentication, prepared user lookup, password_verify(),
+// session regeneration, and redirecting after successful login.
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $email = trim($_POST['email'] ?? '');
   $password = $_POST['password'] ?? '';

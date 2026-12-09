@@ -48,6 +48,9 @@ function e(string $value): string {
   return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
+// AI: ChatGPT, 2026-11-11. Assisted with building the recipe management
+// page, retrieving existing recipes, and displaying administrative controls.
+
 $result = mysqli_query(
   $conn,
   'SELECT id, title, subtitle, description, category, servings, ingredients, steps, image FROM recipes'
@@ -74,6 +77,10 @@ $errors = [];
 $subtitle = '';
 $category = '';
 $servings = '';
+
+// AI: ChatGPT, 2026-11-11 and 2026-12-02. Assisted with processing
+// recipe creation forms and implementing server-side field validation,
+// including category, subtitle, and servings.
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -118,8 +125,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors[] = 'A valid recipe image is required.';
   }
 
-  // AI: ChatGPT - assisted with image upload validation,
-  // MIME type checking, and randomized filenames.
+// AI: ChatGPT, 2026-11-18. Assisted with image upload validation,
+// MIME type checking, file-size restrictions, and randomized filenames.
 
   $tmp_name = '';
   $mime_type = '';
@@ -170,6 +177,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $errors[] = 'Uploaded file is not a valid image.';
     }
   }
+
+// AI: ChatGPT, 2026-11-11 and 2026-11-18. Assisted with storing
+// validated uploaded images and inserting new recipes into the database
+// using a prepared INSERT statement.
 
   if (empty($errors)) {
     $extension = $allowed_types[$mime_type];

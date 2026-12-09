@@ -50,6 +50,8 @@ function e(string $value): string {
 }
 
 // Get the selected recipe from the database.
+// AI: ChatGPT, 2026-11-11. Assisted with developing individual recipe
+// pages using a recipe ID from the URL and a prepared database query.
 
 $id = (int) ($_GET['id'] ?? 0);
 
@@ -77,6 +79,9 @@ $step_images_retina = explode('*', $recipe['step_images_retina'] ?? '');
 
 
 // Check whether an optional image exists
+// AI: ChatGPT, 2026-12-01. Assisted with checking whether optional
+// recipe images exist and verifying that their resolved file paths
+// remain within the project's assets directory.
 
 function image_exists(string $path): bool {
   $path = trim($path);
@@ -145,6 +150,10 @@ function image_exists(string $path): bool {
      users can submit recipes, if they forget something, I want these
      if statements so that there aren't crappy looking errors or
      things breaking because they didn't include an image.-->
+
+     <!-- AI: ChatGPT, 2026-12-01 and 2026-12-02. Assisted with conditional
+     rendering of recipe metadata, ingredients, instructions, images,
+     and tips, and adapting the markup to my recipe page wireframe. -->
 
     <div class="recipe_overview">
 

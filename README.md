@@ -115,3 +115,4 @@ DrexelEDU ChatGPT was used for all AI assistance unless otherwise stated.
 12/8 
 
 - Discover and patch missing session cookie security requirement. 
+- Audit requirements for final submission. 
