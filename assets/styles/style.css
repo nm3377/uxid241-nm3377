@@ -640,3 +640,135 @@ main a:not(.recipe_card_link):not(.button):hover {
     min-width: 0;
   }
 }
+
+/* CASE STUDY */
+/* AI: ChatGPT, 2026-12-09. Assisted with case study layout and responsive styling. */
+
+.case_study .case_study_main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 50px 50px 90px;
+}
+
+.case_study_main h1 {
+  font-size: 44px;
+  font-weight: 400;
+  margin: 30px 0;
+}
+
+.case_study_main section {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 0;
+  border-bottom: 1px solid #497781;
+}
+
+.case_study_main section:last-child {
+  border-bottom: none;
+}
+
+.case_study_main h2 {
+  font-size: 34px;
+  font-weight: 400;
+  color: #C6FBED;
+  margin: 0 0 24px;
+}
+
+.case_study_main h3 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 30px 0 12px;
+}
+
+.case_study_main p {
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 0 0 18px;
+}
+
+.case_study_main figure {
+  margin: 30px 0;
+}
+
+.case_study_main figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.case_study_main figcaption {
+  color: #C7D5D0;
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+.case_study_main .case_study_code {
+  background-color: #174035;
+  border: 1px solid #497781;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.case_study_main .case_study_code figcaption {
+  margin: 0;
+  padding: 12px 20px;
+  background-color: #294C43;
+  color: #C6FBED;
+}
+
+.case_study_main pre {
+  margin: 0;
+  padding: 20px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #C6FBED;
+}
+
+.case_study_main .case_study_button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 20px;
+  background-color: #174035;
+  color: #C6FBED;
+  border: 1px solid #669489;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 17px;
+  transition: background-color 0.2s ease;
+}
+
+.case_study_main .case_study_button:hover {
+  background-color: #294C43;
+  color: #FFFFFF;
+}
+
+@media (max-width: 800px) {
+  .case_study .case_study_main {
+    padding: 30px 24px 60px;
+  }
+
+  .case_study_main h1 {
+    font-size: 34px;
+  }
+
+  .case_study_main h2 {
+    font-size: 28px;
+  }
+
+  .case_study_main h3 {
+    font-size: 22px;
+  }
+
+  .case_study_main section {
+    padding: 30px 0;
+  }
+
+  .case_study_main p {
+    font-size: 17px;
+  }
+}

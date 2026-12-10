@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookbook Case Study | Nick Murray</title>
+  <link rel="stylesheet" href="assets/styles/style.css">
+</head>
+<body class="case_study">
+  <!-- AI: ChatGPT, 2026-12-09. Assisted with converting my edited case study into semantic HTML and styling it to match the cookbook. -->
+  <header class="site_header">
+    <div class="header_content">
+      <div>
+        <p class="site_title">UXID 241 COOKBOOK</p>
+        <p class="project_by">Project by: Nick Murray</p>
+      </div>
+      <nav class="site_nav" aria-label="Main navigation">
+        <a href="index.php">Home</a>
+        <a href="case-study.html" aria-current="page">Case Study</a>
+      </nav>
+    </div>
+  </header>
+  <main class="case_study_main">
+    <a class="case_study_button" href="index.php">&larr; Back to cookbook</a>
+    <h1>Cookbook Case Study</h1>
+    <figure class="case_study_hero">
+      <img src="assets/images/case-study/hero-image.png" alt="Screenshot of the finished online cookbook interface">
+    </figure>
+    <section>
+      <h2>Overview</h2>
+      <p>The Cookbook is a database-driven website designed to make a large collection of recipes more accessible, organized, and manageable. What was originally a collection of recipe information and images distributed across multiple files has been transformed into a centralized platform where users can browse, search, filter, and view recipes through a consistent interface.</p>
+      <p>There is also an optional administrative experience, allowing authorized users to manage the recipe library without having to directly edit the database. The final product combines a custom visual identity with a functional backend built using PHP and MySQL.</p>
+    </section>
+    <section>
+      <h2>Context and Challenge</h2>
+      <h3>Background</h3>
+      <p>This is an online cookbook website with 40 recipes, developed independently over the course of 10 weeks. Without logging in, a user can search, filter, and view all uploaded recipes, register to make an account, and log in. When logged into an account with administrative credentials, the permissions to add recipes and delete or edit currently existing ones are also granted.</p>
+      <h3>The Problem</h3>
+      <p>While there is now a fully functioning site, all of the data was originally provided across a spreadsheet and a collection of image assets within a ZIP file. Certainly not an optimal way to view recipes, especially considering how split up all of the data was across the file.</p>
+      <p>Beyond making this information accessible to visitors, there was also the challenge of making the collection manageable. Updating recipes directly through a database management interface requires technical knowledge and introduces unnecessary complexity for someone who simply wants to maintain a cookbook.</p>
+      <h3>Goals</h3>
+      <p>With how much data I had to work with, the goal was clear. Make a website with an easily understandable interface and layout so that users can access the recipes they want through a search function, filter system, or by browsing through the available collection.</p>
+      <p>It was also a priority that, given administrator privileges, a user would be able to manage existing recipes and add new ones without directly interacting with the database. Both experiences needed to remain visually consistent, responsive, and distinct in terms of the permissions granted to each user.</p>
+    </section>
+    <section>
+      <h2>Process and Insight</h2>
+      <p>In order to build this website, the project took weekly iterations over the course of 10 weeks, slowly introducing vital functions of the final site. Each iteration introduced more complex functionality, with the work being built upon the same files each week. This undertaking required learning PHP from the ground up, so starting with a fully functioning prototype was not feasible or ideal.</p>
+      <p>Something that presented itself fairly early on was the necessity for a visual identity for this cookbook. Sticking to my goal to keep things accessible, I went through some iterations to find an easily understandable color scheme and layout.</p>
+      <figure>
+        <img src="assets/images/case-study/process-image.png" alt="Figma mockup showing the planned cookbook interface and visual layout" loading="lazy">
+        <figcaption>Interface design exploration in Figma.</figcaption>
+      </figure>
+      <p>A dark background paired with muted green tones was chosen to establish a consistent visual identity without competing with the recipe photography. The use of a card-based layout allowed each recipe to have a recognizable visual structure, while keeping the amount of information presented on the homepage manageable.</p>
+      <p>As I added more of the provided recipes, it became clear that displaying every recipe on a single page would make an unnecessarily long browsing experience. Pagination was introduced to limit the homepage to nine recipes at a time. Search and category filtering were designed to work alongside pagination, allowing users to narrow down their results without losing their selections when navigating between pages.</p>
+      <h3>Structuring Recipe Data</h3>
+      <p>Another significant challenge was figuring out how to structure recipe data within the database. Recipes contain varying numbers of instructions, so making individual database columns for each step was impractical. Instead, instructions, step titles, and corresponding image paths were stored as separate, asterisk-separated strings.</p>
+      <p>Using PHP's <code>explode()</code> function, these strings were separated into arrays and displayed together. This allowed a single recipe page template to accommodate recipes of varying lengths without requiring individually developed pages.</p>
+      <figure class="case_study_code">
+        <figcaption>recipe.php</figcaption>
+        <pre><code>$steps = explode('*', $recipe['steps']);
+$step_titles = explode('*', $recipe['step_titles'] ?? '');
+$step_images = explode('*', $recipe['step_images'] ?? '');</code></pre>
+      </figure>
+      <p>This approach also made it possible to conditionally display images and supplementary information, ensuring that newly submitted recipes without additional imagery could still be displayed properly.</p>
+    </section>
+    <section>
+      <h2>Solution</h2>
+      <p>The finished cookbook separates the browsing experience from the administrator experience while maintaining a consistent visual identity across both.</p>
+      <p>On the homepage, each card displays a recipe's title, description, and main image. Search and category filtering are right above the collection, allowing users to immediately narrow down their options instead of navigating through the entire library. Selecting a card opens a page containing all recipe information. On smaller screens, these sections shift to a single-column layout to maintain readability.</p>
+      <!-- Add finished homepage and recipe detail screenshots here. -->
+      <p>The administrative experience has the &ldquo;Manage Recipes&rdquo; page for creating and managing recipes. Existing recipes use the same recognizable card structure as the homepage, with additional controls for editing and deleting them. This maintains familiarity between the two experiences while introducing functionality specific to administrators. Access to these operations is restricted through server-side authentication and authorization. Administrative privileges are verified against the database, rather than relying solely on the visibility of navigation elements.</p>
+      <!-- Add a finished Manage Recipes screenshot here. -->
+      <a class="case_study_button" href="https://digmstudents.westphal.drexel.edu/~nm3377/uxid241/index.php" target="_blank">View the live cookbook &rarr;</a>
+    </section>
+    <section>
+      <h2>Results</h2>
+      <p>The finished website consolidates the original collection of 40 recipes into a searchable library. Visitors can browse, search, and filter recipes without creating an account, while administrators can manage the collection through a dedicated interface. These outcomes address the project's original goals of improving accessibility to recipe information and simplifying its management.</p>
+      <p>If I was to revisit this project, establishing a more comprehensive database structure and visual system earlier in development would reduce the amount of restructuring required later on. There could be more permissions given to administrators for specific images to assign to steps for new recipes, like the individual step images displayed in the original recipe collection.</p>
+    </section>
+  </main>
+</body>
+</html>

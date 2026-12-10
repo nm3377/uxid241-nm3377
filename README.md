@@ -116,3 +116,8 @@ DrexelEDU ChatGPT was used for all AI assistance unless otherwise stated.
 
 - Discover and patch missing session cookie security requirement. 
 - Audit requirements for final submission. 
+
+12/9
+
+- Reviewed and edited the content I wrote for my case study. 
+- Assistance in building out the HTML file and CSS additions for the case study. 
